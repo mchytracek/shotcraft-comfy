@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """Erzeugt Bilder, Freisteller, Clips und Musik für ein Remotion-Projekt im lokalen ComfyUI.
 
   python3 comfyui/shotgen.py <projekt> --draft        # Platzhalter, ohne ComfyUI (Layout und Timing prüfen)

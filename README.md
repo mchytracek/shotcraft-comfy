@@ -15,7 +15,7 @@ python3 comfyui/shotgen.py --doctor
 
 **Original aktualisieren:** `git fetch upstream && git merge upstream/main`
 
-**Lizenzen:** Apache 2.0 für dieses Repo. Remotion ist für Einzelpersonen und Firmen bis 3 Personen kostenlos, darüber kostenpflichtig. Für die ComfyUI-Modelle gilt jeweils deren eigene Lizenz.
+**Lizenzen:** Das Original und die daran geänderten Dateien stehen unter [Apache 2.0](LICENSE). Die neuen Dateien dieses Forks stehen unter der [MIT-Lizenz](LICENSE-MIT): `comfyui/`, `references/comfy-material.md`, `assets/lib/MaterialPlate.tsx` und `CLAUDE.md`. Remotion ist für Einzelpersonen und Firmen bis 3 Personen kostenlos, darüber kostenpflichtig. Für die ComfyUI-Modelle gilt jeweils deren eigene Lizenz.
 
 ---
 
