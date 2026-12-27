@@ -143,6 +143,8 @@ tokens、启动方式和数据风险。根据项目证据和用户已有描述�
    全片 2–3 个大 slam；breakdown 段天然是品牌呼吸位。
 3. 写完整分镜表：镜头顺序、时长、功能信息、具体页面状态、镜头卡与变体、主动作、
    素材来源、字幕、转场和 SFX。每镜只讲一个主要动效。
+   **ComfyUI:** Als Materialquelle je Shot `Screenshot`, `Code` oder `ComfyUI:<id>` eintragen;
+   Entscheidungsregel in [comfy-material.md](comfy-material.md) §1.
 4. 排时间线时**预留 hold/rest 帧预算**：品牌字标落定 hold ≥1s（30f）、
    批量动效收尾 0.5s 静止、开场主体动作 ≥3s。节奏返工是单向的——
    过快必返工、放慢从未被否。
@@ -184,6 +186,10 @@ tokens、启动方式和数据风险。根据项目证据和用户已有描述�
      `pageH`，供飞行目标位、遮罩位置和入场区域直接使用。
 3. 支持按页/按元素增量重采。活数据源先按阶段 0 的数据口径冻结、虚构或脱敏，
    再进行最终采集。
+
+4. **ComfyUI-Material:** `material.json` aus dem Storyboard schreiben, mit
+   `python3 comfyui/shotgen.py <projekt> --draft` Platzhalter anlegen und Phase 5 damit beginnen.
+   Echt erzeugen, sobald Layout und Timing stehen (comfy-material.md §3).
 
 **产出**：`public/textures/` 全页图、元素切片与空 backplate；`layout.json`；
 可重跑的 capture 脚本。

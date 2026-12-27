@@ -1,3 +1,24 @@
+# shotcraft-comfy
+
+> Fork von [Vincentwei1021/video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) (Apache 2.0) mit Material aus dem lokalen ComfyUI. Unabhängig vom Original-Team.
+
+Claude baut Produkt- und App-Videos aus echten Screenshots und animiertem Code. Hintergründe, Freisteller, kurze Clips und Musik kommen bei Bedarf aus ComfyUI.
+
+**Einrichten:** `opuscar-hybrid` liegt als Ordner daneben (oder `OPUSCAR_HYBRID=<pfad>`), dann:
+```bash
+python3 comfyui/shotgen.py --doctor
+```
+**Film machen:** `claude` in diesem Ordner starten, zum Beispiel:
+> Mach ein 30-Sekunden-Video für meine App unter ~/Documents/meine-app. Ruhig, hochwertig, 16:9.
+
+**Neu gegenüber dem Original:** `comfyui/`, `references/comfy-material.md`, `assets/lib/MaterialPlate.tsx`, `CLAUDE.md`. **Geändert:** `assets/lib/ClipCard.tsx` (16:9, Schleife ohne Helligkeitseinbruch), `SKILL.md`, `references/{pipeline,guided-free-creation,final-review}.md`, `agents/openai.yaml`, `.gitignore`, dieses README.
+
+**Original aktualisieren:** `git fetch upstream && git merge upstream/main`
+
+**Lizenzen:** Apache 2.0 für dieses Repo. Remotion ist für Einzelpersonen und Firmen bis 3 Personen kostenlos, darüber kostenpflichtig. Für die ComfyUI-Modelle gilt jeweils deren eigene Lizenz.
+
+---
+
 <div align="center">
 
 <picture>

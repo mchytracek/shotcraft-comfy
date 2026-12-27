@@ -78,6 +78,10 @@ demo 源码与 Gallery 参考样片互相冲突时，明确报告冲突来源，
 - D4：截图状态、字体、图片和动态数据是否完整加载。
 - D5：公开演示数据是否有可复核的公开属性；客户、个人、内部、密钥、实时
   或其他敏感数据是否已虚构、脱敏或冻结。
+- D6: ComfyUI-Material: `python3 comfyui/shotgen.py <projekt> --check` läuft ohne Fehler durch;
+  kein generiertes Bild zeigt Schrift, Logos, Oberflächen oder sichtbare Fehler (Hände, Geometrie,
+  verschmolzene Gegenstände); Clips flackern und verformen sich nicht; kein generiertes Bild wird als
+  echtes Produkt, echter Kunde oder echter Ort ausgegeben.
 
 ### A — 音频与节奏
 

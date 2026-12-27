@@ -14,7 +14,6 @@ gallery/api/showcase.json
 .DS_Store
 .synapse/
 __pycache__/
-CLAUDE.md
 AGENT.md
 PRODUCT.md
 /shots/
@@ -34,3 +33,8 @@ PRODUCT.md
 /shot-polish/after-v1/
 /shot-polish/final/
 /shot-polish/_work/
+
+# Fork: Filme und Arbeitsdateien
+/films/*
+!/films/.gitkeep
+.work/

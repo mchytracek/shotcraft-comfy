@@ -1,6 +1,6 @@
 ---
-name: video-shotcraft
-description: Create cinematic product videos from frontend projects or webpages with Remotion, real page captures, shot cards, the Ink Press template, beat sync and sound design. Use for full product promos, reproducing Ink Press, single shot-card effects, or finding, adding, replacing and aligning sound effects in an existing product video or shot, including candidate-only SFX searches. 用真实页面、镜头卡与 Ink Press 模板制作产品宣传片；用户要求用 video-shotcraft 做视频、复刻模板、制作单镜头，或给已完成的产品片/镜头找音效候选、加音效、换音效、对齐声音时使用。
+name: shotcraft-comfy
+description: Produkt- und App-Videos mit Remotion aus echten Screenshots und Shot Cards, dazu Bilder, Freisteller, B-Roll-Clips und Musik aus dem lokalen ComfyUI. Verwenden für Produktfilme, App-Promos, Launch-Videos, einzelne Shot-Card-Effekte, die Ink-Press-Vorlage sowie Soundeffekte und Musik für ein vorhandenes Produktvideo. Create cinematic product and app videos with Remotion, real page captures, shot cards, beat sync, sound design and locally generated ComfyUI material.
 ---
 
 # video-shotcraft：电影感产品视频制作
@@ -9,6 +9,18 @@ description: Create cinematic product videos from frontend projects or webpages 
 画廊）、一支已验收的完整宣传片模板、可复用组件、Freesound 音效选材工具与 BGM 备选、六阶段工作流。
 当前 focus 是 web/桌面产品宣传片，但镜头卡本身是通用动效词汇——
 也可以单独抽卡做任意视频里的单个镜头。
+
+## Lokales ComfyUI (Erweiterung dieses Forks, hat Vorrang)
+
+- Mit dem User in seiner Sprache sprechen, meist Deutsch. Auch die unten vorgegebenen
+  chinesischen Rückfragen und Abschlusshinweise übersetzen.
+- Neue Filme liegen in `films/<name>/` (nicht versioniert), außer der User nennt einen anderen Ort.
+- Bilder, Freisteller, Clips und Musik dürfen generiert werden, aber nur lokal über
+  `python3 comfyui/shotgen.py`. Keine Cloud- oder Partner-Modelle.
+- **Oberfläche, Schrift, Logos und Zahlen werden nie generiert.** Sie kommen aus Screenshots
+  oder Code. Leitsatz 1 unten gilt unverändert.
+- Generiertes Material ist Bühne, nicht Hauptdarsteller: Ein Film funktioniert auch ganz ohne.
+- Vor dem ersten generierten Bild `references/comfy-material.md` vollständig lesen.
 
 ## 调用时先判断任务范围
 
@@ -239,6 +251,7 @@ node workbench/scripts/open.mjs <成片工程目录>   # 链接工程 → 起 de
 | 共同创作 | guided-free-creation.md（确认阶段 0–3），再从 pipeline.md 阶段 4 继续 |
 | 用户已选 BGM | music-beat-sync.md（先分析再分镜） |
 | 走模板路线 | template/TEMPLATE.md 全文 |
+| Shot braucht Hintergrund, B-Roll, Freisteller oder eigene Musik | comfy-material.md (Entscheidung je Shot, `material.json`, Ablauf) |
 | 分镜设计 | sequences/ 桥段模板（全片骨架先填空）；shots/ 全部 frontmatter；选中的卡读全文 |
 | 逐镜头实现 | 该镜头卡全文 + 按“参考实现”定位的准确 demo 源码全文 + assets/lib/ 对应组件 |
 | 声音设计 | sound-design.md + sfx-sourcing.md（Freesound 选材、下载、许可与来源记录） |
@@ -257,6 +270,10 @@ node workbench/scripts/open.mjs <成片工程目录>   # 链接工程 → 起 de
   FlashCut、Caption、FlatPanel、VerticalTicker（3D 无限滚动墙）、
   helpers(rand/shake/camera/motion)。FlatPanel 与 helpers/camera 需要
   `three` + `@react-three/fiber` + `@remotion/three` 依赖，其余仅需 remotion。
+- `assets/lib/MaterialPlate.tsx` (braucht `ClipCard.tsx`): generiertes Bild oder Clip als vollflächiger
+  Grund eines Shots, mit Push, Abdunklung für Schrift und Farbanpassung. `ClipCard` kann über
+  `width`/`height` auch 16:9.
+- `comfyui/shotgen.py`: erzeugt Material aus `material.json`, siehe `references/comfy-material.md`.
 - `assets/scripts/capture-template.mjs` 复制后改顶部 CONFIG（BASE/路由/选择器）。
 - `assets/scripts/render-stills-fast.mjs` 单浏览器批量抽预览静帧脚本（支持传 `src/index.ts` 或预打包目录 `build`、`--props=props.json` 与 `--browser-executable`，在 `Win/macOS/Linux` 跨平台通用，复用 1 个 `headless-shell` + `puppeteerInstance`）。
 - **SFX 直接使用 Freesound**：读 `references/sfx-sourcing.md`，用

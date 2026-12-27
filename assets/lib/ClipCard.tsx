@@ -29,7 +29,8 @@ import {
 
 const ACCENT = '#4da3ff';
 
-// Each loop layer crossfades BOTH its audio and its opacity at its edges:
+// Each loop layer has one envelope (audio uses all of it, the picture only the
+// fade-in, see below):
 // an incoming fade 0→1 over `fadeIn` frames at the layer start, a steady body,
 // then an outgoing fade 1→0 over `fadeOut` frames ending at `step` — the frame
 // where the NEXT layer starts. Adjacent layers therefore overlap for exactly
@@ -38,13 +39,14 @@ const ACCENT = '#4da3ff';
 // crossfade stay in sync since they share the same envelope.
 const LoopLayer: React.FC<{
   src: string;
-  size: number;
+  width: number | string;
+  height: number | string;
   muted: boolean;
   startFrom: number;
   fadeIn: number;
   fadeOut: number;
   step: number;
-}> = ({ src, size, muted, startFrom, fadeIn, fadeOut, step }) => {
+}> = ({ src, width, height, muted, startFrom, fadeIn, fadeOut, step }) => {
   const frame = useCurrentFrame();
 
   // envelope(f): 0 at f=0 (unless fadeIn=0 → 1), 1 through the body, 0 at
@@ -59,8 +61,12 @@ const LoopLayer: React.FC<{
     envelope = interpolate(frame, [step, step + fadeOut], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   }
 
-  const opacity = Math.max(0, Math.min(1, envelope));
-  const volume = muted ? 1 : opacity;
+  const level = Math.max(0, Math.min(1, envelope));
+  const volume = muted ? 1 : level;
+  // Picture: only the incoming (upper) layer fades, the outgoing one stays opaque
+  // underneath. Fading both would let ~25% of the backdrop through mid-dissolve —
+  // a visible brightness dip on full-bleed clips.
+  const opacity = frame <= fadeIn ? level : 1;
 
   return (
     <OffthreadVideo
@@ -71,8 +77,8 @@ const LoopLayer: React.FC<{
       style={{
         position: 'absolute',
         inset: 0,
-        width: size,
-        height: size,
+        width,
+        height,
         objectFit: 'cover',
         opacity,
       }}
@@ -80,36 +86,28 @@ const LoopLayer: React.FC<{
   );
 };
 
-export const ClipCard: React.FC<{
-  src: string; // path under public/
-  caption?: string; // monospace caption bar under the clip
-  size?: number; // card edge (square clips)
-  radius?: number;
+// LoopingClip — the bare video of ClipCard: any size (16:9, full-bleed '100%'),
+// with the same crossfade loop. ClipCard and MaterialPlate both render it.
+export const LoopingClip: React.FC<{
+  src: string;
+  width: number | string;
+  height: number | string;
   muted?: boolean;
-  captionSize?: number; // default 17 — raise on small/far cards to keep ≥32px on-screen text
-  startFrom?: number; // trim: play the clip from this frame
-  style?: React.CSSProperties;
-  loopDurationInFrames?: number; // playable clip length in comp frames → enables crossfade loop
-  loopCrossfadeInFrames?: number; // default 8
-  durationInFrames?: number; // enclosing shot duration — loop layer count is derived from this,
-  // not the Composition duration (a short shot in a long composition)
+  startFrom?: number;
+  loopDurationInFrames?: number;
+  loopCrossfadeInFrames?: number;
+  durationInFrames?: number;
 }> = ({
   src,
-  caption,
-  size = 560,
-  radius = 20,
+  width,
+  height,
   muted = true,
   startFrom = 0,
-  style,
-  captionSize = 17,
   loopDurationInFrames,
   loopCrossfadeInFrames = 8,
   durationInFrames,
 }) => {
   const { durationInFrames: compDuration } = useVideoConfig();
-  const capH = caption ? Math.round(captionSize * 2.6) : 0;
-
-  let video: React.ReactNode;
   // Guard: a startFrom trim that reaches or exceeds the playable media (or any
   // degenerate step) must NOT loop — falling back to a plain single pass keeps
   // a visible, audible clip instead of a layer that instantly fades to 0.
@@ -125,8 +123,8 @@ export const ClipCard: React.FC<{
   if (canLoop) {
     const shotFrames = durationInFrames ?? compDuration;
     const n = Math.max(1, Math.ceil(shotFrames / step));
-    video = (
-      <div style={{ position: 'relative', width: size, height: size }}>
+    return (
+      <div style={{ position: 'relative', width, height }}>
         {Array.from({ length: n }, (_, i) => (
           <Sequence
             key={i}
@@ -136,7 +134,8 @@ export const ClipCard: React.FC<{
           >
             <LoopLayer
               src={src}
-              size={size}
+              width={width}
+              height={height}
               muted={muted}
               startFrom={startFrom}
               fadeIn={i === 0 ? 0 : loopCrossfadeInFrames}
@@ -147,27 +146,56 @@ export const ClipCard: React.FC<{
         ))}
       </div>
     );
-  } else {
-    video = (
-      <OffthreadVideo
-        src={staticFile(src)}
-        muted={muted}
-        startFrom={startFrom}
-        style={{
-          width: size,
-          height: size,
-          objectFit: 'cover',
-          display: 'block',
-        }}
-      />
-    );
   }
+  return (
+    <OffthreadVideo
+      src={staticFile(src)}
+      muted={muted}
+      startFrom={startFrom}
+      style={{ width, height, objectFit: 'cover', display: 'block' }}
+    />
+  );
+};
+
+export const ClipCard: React.FC<{
+  src: string; // path under public/
+  caption?: string; // monospace caption bar under the clip
+  size?: number; // card edge (square clips)
+  width?: number; // set width + height for non-square clips, e.g. 960 × 540
+  height?: number;
+  radius?: number;
+  muted?: boolean;
+  captionSize?: number; // default 17 — raise on small/far cards to keep ≥32px on-screen text
+  startFrom?: number; // trim: play the clip from this frame
+  style?: React.CSSProperties;
+  loopDurationInFrames?: number; // playable clip length in comp frames → enables crossfade loop
+  loopCrossfadeInFrames?: number; // default 8
+  durationInFrames?: number; // enclosing shot duration — loop layer count is derived from this,
+  // not the Composition duration (a short shot in a long composition)
+}> = ({
+  src,
+  caption,
+  size = 560,
+  width,
+  height,
+  radius = 20,
+  muted = true,
+  startFrom = 0,
+  style,
+  captionSize = 17,
+  loopDurationInFrames,
+  loopCrossfadeInFrames = 8,
+  durationInFrames,
+}) => {
+  const w = width ?? size;
+  const h = height ?? size;
+  const capH = caption ? Math.round(captionSize * 2.6) : 0;
 
   return (
     <div
       style={{
-        width: size,
-        height: size + capH,
+        width: w,
+        height: h + capH,
         borderRadius: radius,
         background: '#111116',
         border: '1px solid rgba(255,255,255,0.10)',
@@ -176,7 +204,16 @@ export const ClipCard: React.FC<{
         ...style,
       }}
     >
-      {video}
+      <LoopingClip
+        src={src}
+        width={w}
+        height={h}
+        muted={muted}
+        startFrom={startFrom}
+        loopDurationInFrames={loopDurationInFrames}
+        loopCrossfadeInFrames={loopCrossfadeInFrames}
+        durationInFrames={durationInFrames}
+      />
       {caption ? (
         <div
           style={{

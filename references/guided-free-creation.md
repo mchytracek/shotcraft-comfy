@@ -168,6 +168,9 @@ shot-transitions · whip-pan
 | # | 时间/帧 | 功能信息 | 镜头卡 | 主动作 | 素材来源 | 字幕/SFX |
 ```
 
+Materialquelle (素材来源) je Shot: `Screenshot`, `Code` oder `ComfyUI:<id>`, Regel in
+[comfy-material.md](comfy-material.md) §1. Shots mit ComfyUI-Material dem User beim Storyboard nennen.
+
 检查每镜只讲一个主要动效，品牌字标 hold 至少 1 秒，批量动效收尾至少静止
 0.5 秒，避免重复 tagline 或让同一种动效反复当主角。用户确认分镜与最终设计 spec
 后，二者共同构成**制作放行**：不重新打开此前已确认的业务或创意问题，只补实现
